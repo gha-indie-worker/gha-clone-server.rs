@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - agent/evento-globolo-rust-ci-20260804
+    branches: [dev, main]
+    paths:
+      - 'ci/evento-source.part*'
+      - '.github/workflows/evento-rust-ci.yml'
   pull_request:
     paths:
       - 'ci/evento-source.part*'
       - '.github/workflows/evento-rust-ci.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +25,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@4be7066ada62dd38de10e7b70166bc74ed198c30 # stable
+        with:
+          toolchain: '1.97.0'
           components: rustfmt, clippy
       - name: Rehydrate source
         shell: bash
@@ -30,6 +41,8 @@ jobs:
           echo '765e12906fcae17859a42eca66301e0be9a308bd2255938955c596784956e272  ci/evento-source.tar.gz' | sha256sum --check
           tar -xzf ci/evento-source.tar.gz -C ci/work
           sed -i 's/features = \["form", "json", "rustls-tls"\]/features = ["json", "rustls-tls"]/' ci/work/evgl-api/Cargo.toml
+          git apply --check --directory=ci/work ci/evento-compat.patch
+          git apply --directory=ci/work ci/evento-compat.patch
       - name: Format source
         shell: bash
         run: |
@@ -39,6 +52,7 @@ jobs:
           tar -czf ci/evento-formatted-source.tar.gz -C ci/work evgl-interfaces evgl-api
       - name: Upload formatted source
         uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: evento-formatted-source
           path: ci/evento-formatted-source.tar.gz
@@ -54,6 +68,7 @@ jobs:
       - name: Upload API compiler log
         if: always()
         uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: evento-api-test-log
           path: ci/api-test.log

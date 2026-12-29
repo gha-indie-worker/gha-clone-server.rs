@@ -2,3 +2,6 @@ tmp
 temp
 tmp/worktrees
 temp/worktrees
+/target/
+/tmp/
+/temp/
