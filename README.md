@@ -20,6 +20,13 @@ The independent lane never forwards caller-selected shell, action code, runner
 images, or Kubernetes manifests. It submits only a trusted repository, immutable
 commit SHA, and operator-reviewed profile name to `dd-build-server`.
 
+Only literal, reviewed verification commands (or `&&`-joined combinations
+of those commands) qualify for an independent profile. A substring like
+`cargo test` inside an arbitrary shell program does not prove parity.
+Unknown YAML keys, non-secret environment overrides, and unsupported commands
+result in an explicit non-executable plan. For full workflow semantics,
+including arbitrary shell scripts, use the native GitHub Actions runner lane.
+
 ## Offline workflow YAML planning
 
 Operators can inspect a local workflow without starting the HTTP service or
@@ -260,3 +267,5 @@ The service is initially in `ORESoftware/k8s-cluster` so parser, executor
 profiles, deployment and policy contracts evolve atomically. Extraction to a
 standalone `ORESoftware/gha-clone-server.rs` repository is tracked after the API
 and fixtures stabilize and must use the protected repository-bootstrap path.
+
+<!-- org sweep last-pusher reset PR #13 -->
