@@ -22,9 +22,6 @@ use tokio::{
 
 const SERVER_AUTH: &str = "meta-server-auth";
 const BUILD_AUTH: &str = "meta-build-auth";
-const REPOSITORY: &str = "gha-indie-worker/gha-clone-server.rs";
-const REPOSITORY_URL: &str = "https://github.com/gha-indie-worker/gha-clone-server.rs.git";
-const WORKFLOW_PATH: &str = ".github/workflows/gha-clone-server-meta.yml";
 const REVISION: &str = "0123456789abcdef0123456789abcdef01234567";
 
 #[derive(Clone, Default)]
@@ -115,7 +112,7 @@ async fn wait_until_ready(client: &reqwest::Client, base_url: &str, child: &mut 
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profile() {
+async fn running_server_submits_its_own_workflow_to_the_fixed_build_profile() {
     let mock_state = MockBuildState::default();
     let mock_listener = TcpListener::bind("127.0.0.1:0")
         .await
@@ -144,7 +141,7 @@ async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profi
         .env("GHA_CLONE_AUTH_SECRET", SERVER_AUTH)
         .env("GHA_CLONE_EXECUTION_ENABLED", "true")
         .env("GHA_CLONE_WEBHOOK_EXECUTION_ENABLED", "false")
-        .env("GHA_CLONE_ALLOWED_REPOSITORIES", REPOSITORY)
+        .env("GHA_CLONE_ALLOWED_REPOSITORIES", "ORESoftware/k8s-cluster")
         .env("GHA_CLONE_WORKFLOW_RULES_JSON", "{}")
         .env(
             "GHA_CLONE_BUILD_SERVER_URL",
@@ -168,30 +165,33 @@ async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profi
         .expect("HTTP client");
     wait_until_ready(&client, &server_url, &mut child).await;
 
-    let workflow_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(WORKFLOW_PATH);
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    // This crate is also published standalone. Prefer its own checked-in
+    // fixture, while retaining compatibility with the source monorepo layout.
+    let local_fixture = manifest_dir.join(".github/workflows/gha-clone-server-meta.yml");
+    let monorepo_fixture =
+        manifest_dir.join("../../../.github/workflows/gha-clone-server-meta.yml");
+    let workflow_path = if local_fixture.is_file() {
+        local_fixture
+    } else {
+        monorepo_fixture
+    };
     let workflow_yaml = fs::read_to_string(&workflow_path)
         .unwrap_or_else(|error| panic!("read {}: {error}", workflow_path.display()));
     let response = client
         .post(format!("{server_url}/v1/runs"))
         .header("x-gha-clone-auth", SERVER_AUTH)
         .json(&json!({
-            "repository": REPOSITORY,
+            "repository": "ORESoftware/k8s-cluster",
             "revision": REVISION,
-            "workflowPath": WORKFLOW_PATH,
+            "workflowPath": ".github/workflows/gha-clone-server-meta.yml",
             "workflowYaml": workflow_yaml
         }))
         .send()
         .await
         .expect("submit meta run");
-    let response_status = response.status();
-    let response_body = response.text().await.expect("meta run response body");
-    assert_eq!(
-        response_status,
-        StatusCode::ACCEPTED,
-        "meta run rejected: {response_body}"
-    );
-    let accepted: Value =
-        serde_json::from_str(&response_body).expect("accepted run response must be JSON");
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let accepted: Value = response.json().await.expect("accepted run JSON");
     let run_id = accepted
         .get("id")
         .and_then(Value::as_str)
@@ -218,9 +218,12 @@ async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profi
         sleep(Duration::from_millis(100)).await;
     };
 
-    assert_eq!(final_run["repository"], REPOSITORY);
+    assert_eq!(final_run["repository"], "ORESoftware/k8s-cluster");
     assert_eq!(final_run["revision"], REVISION);
-    assert_eq!(final_run["workflowPath"], WORKFLOW_PATH);
+    assert_eq!(
+        final_run["workflowPath"],
+        ".github/workflows/gha-clone-server-meta.yml"
+    );
     assert_eq!(final_run["submissions"][0]["profile"], "rust-verify");
     assert_eq!(final_run["submissions"][0]["status"], "succeeded");
 
@@ -229,10 +232,9 @@ async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profi
     let submission = &submissions[0];
     assert_eq!(submission["schemaVersion"], "build-server.v1");
     assert_eq!(submission["jobKind"], "run-profile");
-    assert_eq!(submission["repoUrl"], REPOSITORY_URL);
     assert_eq!(
         submission["repoUrl"],
-        "https://github.com/gha-indie-worker/gha-clone-server.rs.git"
+        "https://github.com/ORESoftware/k8s-cluster.git"
     );
     assert_eq!(submission["gitRef"], REVISION);
     assert_eq!(submission["profile"], "rust-verify");
