@@ -2,9 +2,7 @@ name: Evento Globolo Rust CI
 
 on:
   push:
-    branches:
-      - agent/evento-globolo-rust-ci-20260804
-    branches: [dev, main]
+    branches: [dev, main, agent/evento-globolo-rust-ci-20260804]
     paths:
       - 'ci/evento-source.part*'
       - '.github/workflows/evento-rust-ci.yml'
@@ -22,9 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -51,7 +46,6 @@ jobs:
           cargo fmt --manifest-path ci/work/evgl-api/Cargo.toml --all
           tar -czf ci/evento-formatted-source.tar.gz -C ci/work evgl-interfaces evgl-api
       - name: Upload formatted source
-        uses: actions/upload-artifact@v4
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: evento-formatted-source
@@ -67,7 +61,6 @@ jobs:
           cargo test --manifest-path ci/work/evgl-api/Cargo.toml --all-targets 2>&1 | tee ci/api-test.log
       - name: Upload API compiler log
         if: always()
-        uses: actions/upload-artifact@v4
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: evento-api-test-log
