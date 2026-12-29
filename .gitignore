@@ -1,3 +1,7 @@
+tmp
+temp
+tmp/worktrees
+temp/worktrees
 /target/
 
 # Repository-local temporary data and authorized Git worktrees.
