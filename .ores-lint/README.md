@@ -19,6 +19,9 @@ Rust's `dylint` would pull registry packages into every repo. The one house
 rule that those hosts cannot express — **logger chains must end in `send()`** —
 is implemented as a vendored ESLint rule for TS and a small Node scanner for
 the other three languages.
+A vendored, dependency-free lint baseline for every JavaScript/TypeScript and
+Rust repo in the org fleet. Everything it needs is in this directory — there is
+nothing to install from a registry and nothing to keep in version sync.
 
 ## Running it
 
@@ -33,6 +36,7 @@ before `npm run build` (`prebuild`) and before `npm publish` (`prepublishOnly`).
 ## What it enforces
 
 **JavaScript / TypeScript** — via ESLint (flat config):
+**JavaScript / TypeScript** — via the repo's own ESLint (flat config):
 
 | rule | why |
 |---|---|
@@ -41,6 +45,10 @@ before `npm run build` (`prebuild`) and before `npm publish` (`prepublishOnly`).
 | correctness set | `eqeqeq`, `no-unreachable`, `no-dupe-keys`, `use-isnan`, `valid-typeof`, `no-async-promise-executor`, and similar low-false-positive checks |
 
 **Rust** — via clippy, plus rustc `#[must_use]` on ores-otel `Event`:
+| `ores/require-send` | a logging chain that reaches `.info()`/`.warn()`/… but never calls `.send()` builds an event that is never delivered |
+| correctness set | `eqeqeq`, `no-unreachable`, `no-dupe-keys`, `use-isnan`, `valid-typeof`, `no-async-promise-executor`, and similar low-false-positive checks |
+
+**Rust** — via clippy:
 
 | lint | why |
 |---|---|
@@ -91,6 +99,8 @@ fixture. Prefer the next-line form.
 
 ## The two things worth knowing
 
+
+## The two things worth knowing
 
 **1. Implicit-return findings are capped.** `clippy::implicit_return` fires once
 per implicit return, which on a real crate is hundreds of identical lines. The
@@ -167,6 +177,7 @@ this directory is managed and will be replaced on the next rollout.
 | `ORES_LINT_SKIP_JS` / `ORES_LINT_SKIP_RUST` / `ORES_LINT_SKIP_DART` / `ORES_LINT_SKIP_GLEAM` | `0` | skip one language host |
 | `ORES_LINT_SKIP_REQUIRE_SEND` | `0` | skip the cross-language send() scanner |
 | `ORES_LINT_REQUIRE_SEND_INCLUDE_TESTS` | `0` | `1` also scans `test/` / `*_test.dart` / etc. |
+| `ORES_LINT_SKIP_JS` / `ORES_LINT_SKIP_RUST` | `0` | skip one half |
 | `ORES_LINT_RUST_ALL_TARGETS` | `0` | `1` also lints tests/benches/examples |
 | `ORES_LINT_RUST_EXTRA` | — | extra flags appended to the clippy invocation |
 
@@ -178,6 +189,9 @@ installed, no TypeScript parser available, crate deps not fetchable — each is
 reported as an actionable skip, not an error.
 Repo-specific ESLint config that already existed is never overwritten.
 The same is true of `analysis_options.yaml`.
+installed, too old, clippy not installed, no TypeScript parser available, crate
+deps not fetchable — each is reported as an actionable skip, not an error.
+Repo-specific ESLint config that already existed is never overwritten.
 
 CI follows the same model: the workflow runs `npm i -g eslint typescript-eslint`
 and never runs `npm install` for the repo itself, so linting a PR does not
@@ -213,6 +227,12 @@ node .ores-lint-toolkit/verify.mjs                # assert every repo is correct
 
 A full rollout over ~900 repos takes a few minutes. `--shard k/n` splits it into
 bounded chunks, which matters when the runner has a per-command time limit.
+
+node .ores-lint-toolkit/rollout.mjs --dry-run     # preview
+node .ores-lint-toolkit/rollout.mjs               # install / re-install everywhere
+node .ores-lint-toolkit/rollout.mjs --only ores-otel
+node .ores-lint-toolkit/verify.mjs                # assert every repo is correctly installed
+```
 
 Re-run the rollout after editing anything in `.ores-lint-toolkit/` — it is
 idempotent and propagates the change to every repo.

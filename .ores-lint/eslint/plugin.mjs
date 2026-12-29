@@ -14,6 +14,7 @@
 
 const DEFAULT_LEVEL_METHODS = ['trace', 'debug', 'info', 'log', 'warn', 'error', 'fatal'];
 const DEFAULT_TERMINAL_METHODS = ['send', 'send_with_store'];
+const DEFAULT_TERMINAL_METHODS = ['send'];
 
 const LOGGER_EXPORTS = new Set([
   'logger', 'browserLogger', 'edgeLogger', 'cloudflareWorkerLogger',
@@ -109,6 +110,10 @@ export const requireSendRule = {
       description: 'require chainable logger events to call a terminal method such as send() or send(boolean)',
       url: 'https://github.com/ores-otel/ores.otel.log',
     },
+export const requireSendRule = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'require chainable logger events to call a terminal method such as send()' },
     schema: [{
       type: 'object',
       properties: {
@@ -121,6 +126,7 @@ export const requireSendRule = {
     }],
     messages: {
       missingSend: "Logging chain never calls {{terminal}} - this log event is built but never delivered. Override with // eslint-disable-next-line ores/require-send or // ores-lint-disable-next-line require-send",
+      missingSend: "Logging chain never calls {{terminal}} - this log event is built but never delivered.",
     },
   },
 
@@ -220,6 +226,7 @@ export const requireSendRule = {
       },
       'ArrowFunctionExpression:exit': functionExit,
 
+    return {
       ImportDeclaration(node) {
         if (!isTrackedModule(node.source?.value, moduleNames)) return;
         for (const specifier of node.specifiers || []) {
@@ -285,6 +292,17 @@ export const requireSendRule = {
           return;
         }
         consumeTerminalUse(node.expression);
+      },
+
+      ExpressionStatement(node) {
+        const methods = [];
+        const root = collectCallChain(node.expression, methods);
+        if (!root || !knownLoggers.has(root)) return;
+        const levelIndex = methods.findIndex((method) => levelMethods.has(method));
+        if (levelIndex < 0) return;
+        const tail = methods.slice(levelIndex + 1);
+        if (tail.some((method) => terminalMethods.has(method))) return;
+        context.report({ node, messageId: 'missingSend', data: { terminal: terminalLabel } });
       },
     };
   },
@@ -358,4 +376,5 @@ export const rules = {
 };
 
 const plugin = { meta: { name: 'ores-lint', version: '1.3.0' }, rules };
+const plugin = { meta: { name: 'ores-lint', version: '1.0.0' }, rules };
 export default plugin;
