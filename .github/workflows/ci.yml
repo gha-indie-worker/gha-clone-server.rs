@@ -1,20 +1,13 @@
-name: CI
-
+name: Rust YAML planner and server CI
 on:
-  push:
-    branches:
-      - main
-      - dev
   pull_request:
-  workflow_dispatch:
-
+  push:
+    branches: [main]
 permissions:
   contents: read
-
 concurrency:
-  group: gha-clone-server-ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
-
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   rust:
     name: fmt, clippy, test, release
@@ -22,9 +15,10 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
           show-progress: false
@@ -153,3 +147,7 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Compile and test all targets, including YAML adversarial and meta HTTP tests
+        run: cargo test --all-targets
