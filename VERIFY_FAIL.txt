@@ -1,0 +1,85 @@
+CLIPPY:
+    Checking gha-clone-server v0.1.0 (/private/var/folders/py/p02bb3nd7n7_n9bplqrp27vh0000gp/T/opencode/orgs-work/gha-indie-worker/gha-clone-server.rs)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+
+TEST:
+ssed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test duplicate_auth_authorities_fail_closed ... ok
+test ambiguous_assignment_is_retained_and_retry_never_switches_provider ... ok
+test request_id_is_bound_to_immutable_request_content ... ok
+test fixed_rejection_is_retained_without_cross_provider_retry ... ok
+test assignment_capacity_fails_closed_before_untracked_submission ... ok
+test no_ready_executor_retains_no_assignment_and_later_retry_is_safe ... ok
+test sequential_and_concurrent_identical_requests_submit_once ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+
+
+running 7 tests
+test malformed_startup_configuration_exits_before_binding ... ok
+test explicit_rejection_does_not_submit_to_the_second_provider ... ok
+test ambiguous_submission_never_fails_over_or_leaks_upstream_body ... ok
+test readiness_failure_routes_to_hetzner_before_any_submission ... ok
+test accepted_build_status_failure_remains_pinned_without_resubmission ... ok
+test selects_first_ready_aws_executor_and_pins_status_to_it ... ok
+test auth_execution_and_fixed_profile_boundaries_fail_closed ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 5 tests
+test installation_only_cannot_be_disguised_as_a_node_test ... ok
+test same_profile_multi_step_verification_remains_supported ... ok
+test setup_only_cannot_be_misreported_as_verification ... ok
+test mixed_language_verification_cannot_collapse_to_one_profile ... ok
+test unrelated_toolchain_setup_is_not_silently_ignored ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 7 tests
+test readiness_fails_when_execution_is_enabled_without_build_prerequisites ... ok
+test public_endpoints_describe_the_dormant_fail_closed_server ... ok
+test planning_enforces_auth_allowlists_and_structural_rejection ... ok
+test run_creation_remains_disabled_before_planning_or_dispatch ... ok
+test live_execution_dispatches_fixed_profiles_in_topological_order ... ok
+test webhook_guards_reject_bad_inputs_before_any_github_fetch ... ok
+test asynchronous_execution_failures_are_persisted_and_observable ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+
+running 1 test
+test running_server_submits_the_standalone_workflow_to_the_fixed_build_profile ... FAILED
+
+failures:
+
+---- running_server_submits_the_standalone_workflow_to_the_fixed_build_profile stdout ----
+
+thread 'running_server_submits_the_standalone_workflow_to_the_fixed_build_profile' (7384098) panicked at tests/meta_self_test.rs:185:5:
+assertion `left == right` failed
+  left: 422
+ right: 202
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    running_server_submits_the_standalone_workflow_to_the_fixed_build_profile
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Compiling gha-clone-server v0.1.0 (/private/var/folders/py/p02bb3nd7n7_n9bplqrp27vh0000gp/T/opencode/orgs-work/gha-indie-worker/gha-clone-server.rs)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.83s
+     Running unittests src/lib.rs (target/debug/build/gha-clone-server/de95ad2a23aadbdf/out/gha_clone_server-de95ad2a23aadbdf)
+     Running unittests src/main.rs (target/debug/build/gha-clone-server/7c80280916d89d01/out/gha_clone_server-7c80280916d89d01)
+     Running unittests src/bin/gha-executor-router.rs (target/debug/build/gha-clone-server/e0796b263b18b1d1/out/gha_executor_router-e0796b263b18b1d1)
+     Running unittests src/bin/plan_workflow.rs (target/debug/build/gha-clone-server/9504dc31e715b0b0/out/plan_workflow-9504dc31e715b0b0)
+     Running tests/executor_router_assignment.rs (target/debug/build/gha-clone-server/8ead6af3a250c193/out/executor_router_assignment-8ead6af3a250c193)
+     Running tests/executor_router_http.rs (target/debug/build/gha-clone-server/be3f34b48a793ca0/out/executor_router_http-be3f34b48a793ca0)
+     Running tests/fixed_profile_command_integrity.rs (target/debug/build/gha-clone-server/ed568bce2bcb0081/out/fixed_profile_command_integrity-ed568bce2bcb0081)
+     Running tests/http_api.rs (target/debug/build/gha-clone-server/b1edafa98d2e3f87/out/http_api-b1edafa98d2e3f87)
+     Running tests/meta_self_test.rs (target/debug/build/gha-clone-server/9b52c5c2ca03a49b/out/meta_self_test-9b52c5c2ca03a49b)
+error: test failed, to rerun pass `--test meta_self_test`
