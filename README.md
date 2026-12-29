@@ -237,3 +237,5 @@ The service is initially in `ORESoftware/k8s-cluster` so parser, executor
 profiles, deployment and policy contracts evolve atomically. Extraction to a
 standalone `ORESoftware/gha-clone-server.rs` repository is tracked after the API
 and fixtures stabilize and must use the protected repository-bootstrap path.
+
+<!-- org sweep last-pusher reset PR #13 -->
