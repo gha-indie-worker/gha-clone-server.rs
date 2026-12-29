@@ -14,6 +14,10 @@
 # implicit return, which across a repo means hundreds of identical warnings. The
 # lint stays enabled so nothing is missed, but it is reported as ONE warning
 # carrying at most ORES_LINT_MAX_EXAMPLES locations plus a total count.
+# The headline custom behaviour: `clippy::implicit_return` fires once per
+# implicit return, which on a real crate means hundreds of identical warnings.
+# The lint stays enabled so nothing is missed, but it is reported as ONE
+# warning carrying at most ORES_LINT_MAX_EXAMPLES locations plus a total count.
 #
 # Critical interaction, handled below: `clippy::needless_return` ships enabled
 # in clippy's default `style` group and warns on exactly the explicit returns
@@ -25,6 +29,7 @@ DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 . "$DIR/config.sh"
 ROOT=${1:-.}
 ROOT=$(CDPATH= cd -- "$ROOT" && pwd)
+CRATE_DIR=${1:-.}
 
 [ "${ORES_LINT_SKIP_RUST}" = "1" ] && { echo "ores-lint[rust]: skipped (ORES_LINT_SKIP_RUST=1)"; exit 0; }
 command -v cargo >/dev/null 2>&1 || { echo "ores-lint[rust]: cargo not found on PATH - skipping"; exit 0; }
@@ -129,6 +134,24 @@ done
 echo "ores-lint[rust]: linted $RAN crate root(s)$([ "$SKIPPED_MEMBERS" -gt 0 ] && echo ", $SKIPPED_MEMBERS workspace member(s) already covered")"
 [ -n "$FAILED" ] && printf 'ores-lint[rust]: clippy could not run in some crates:%s\n' "$FAILED"
 
+
+TARGETS=""
+[ "${ORES_LINT_RUST_ALL_TARGETS}" = "1" ] && TARGETS="--all-targets"
+
+OUT=$(mktemp) || exit 0
+RC=0
+# shellcheck disable=SC2086
+( cd "$CRATE_DIR" && cargo clippy --workspace $TARGETS --message-format=short -- $LINTS ) >"$OUT" 2>&1 || RC=$?
+
+# A non-zero cargo exit with no parseable diagnostics means clippy never ran
+# (offline registry, broken manifest, missing toolchain). Say so plainly rather
+# than reporting a clean crate.
+if [ "$RC" -ne 0 ] && ! grep -q ': warning: \|: error: ' "$OUT"; then
+  echo "ores-lint[rust]: clippy could not run in $CRATE_DIR (exit $RC). First lines:"
+  sed -n '1,6p' "$OUT" | sed 's/^/  | /'
+  rm -f "$OUT"; exit 0
+fi
+
 awk -v MAXEX="$ORES_LINT_MAX_EXAMPLES" -v TARGETMSG="$ORES_LINT_IMPLICIT_RETURN_MSG" '
 BEGIN { max = MAXEX + 0; if (max < 1) max = 1; n = 0 }
 match($0, /: (warning|error): /) {
@@ -168,4 +191,6 @@ END {
 ' "$RAW"
 
 rm -f "$RAW" "$COVERED"
+' "$OUT"
+rm -f "$OUT"
 exit 0

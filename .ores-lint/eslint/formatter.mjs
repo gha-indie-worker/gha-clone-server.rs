@@ -49,6 +49,11 @@ export default function oresFormatter(results) {
   const out = [];
   const total = errors + warnings;
   out.push(`ores-lint[js]: ${total} finding(s) across ${byRule.size} rule(s) in ${files} of ${examined} file(s) linted`);
+  if (!byRule.size && !parseErrors.length) return 'ores-lint[js]: clean\n';
+
+  const out = [];
+  const total = errors + warnings;
+  out.push(`ores-lint[js]: ${total} finding(s) across ${byRule.size} rule(s) in ${files} file(s)`);
 
   // House rules first, then the rest by frequency.
   const ordered = [...byRule.entries()].sort((a, b) => {

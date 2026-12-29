@@ -141,6 +141,7 @@ export default async function oresConfig(opts = {}) {
 
   const configs = [
     { ignores: [...IGNORES, ...nestedRepoIgnores(), ...legacyIgnoreFile(), ...(opts.ignores || [])] },
+    { ignores: [...IGNORES, ...(opts.ignores || [])] },
     {
       files: JS_FILES,
       plugins: { ores: oresPlugin },

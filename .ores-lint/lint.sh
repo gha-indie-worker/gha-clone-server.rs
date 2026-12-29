@@ -8,6 +8,9 @@
 # Both halves discover sub-projects rather than assuming the repo root is the
 # only project: `eslint .` walks nested packages from the root config, and
 # rust.sh finds every crate including ones buried under apps/ or clients/.
+# Warn-only by default. This is wired into prebuild / prepublishOnly across
+# many repos, so it is designed to be incapable of breaking a build unless a
+# human explicitly sets ORES_LINT_STRICT=1.
 
 set -u
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -34,6 +37,12 @@ done
 if find "$ROOT" -maxdepth "$ORES_LINT_DEPTH" \
      \( -name node_modules -o -name target -o -name .git -o -name vendor -o -name .vendor \) -prune -o \
      -type f -name Cargo.toml -print 2>/dev/null | head -1 | grep -q .; then
+if [ -f "$ROOT/package.json" ]; then
+  sh "$DIR/js.sh" "$ROOT" | tee -a "$LOG"
+  FOUND=1
+fi
+
+if [ -f "$ROOT/Cargo.toml" ]; then
   sh "$DIR/rust.sh" "$ROOT" | tee -a "$LOG"
   FOUND=1
 fi
@@ -65,6 +74,7 @@ if command -v node >/dev/null 2>&1 && [ -f "$DIR/require-send.mjs" ]; then
 fi
 
 [ "$FOUND" = "0" ] && echo "ores-lint: no JS, Rust, Dart or Gleam project found in this repo - nothing to do"
+[ "$FOUND" = "0" ] && echo "ores-lint: no package.json or Cargo.toml at repo root - nothing to do"
 
 if [ "${ORES_LINT_STRICT}" = "1" ] && grep -q 'finding(s) across' "$LOG"; then
   rm -f "$LOG"
