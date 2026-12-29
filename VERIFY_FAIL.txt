@@ -1,5 +1,58 @@
 CLIPPY:
     Checking gha-clone-server v0.1.0 (/private/var/folders/py/p02bb3nd7n7_n9bplqrp27vh0000gp/T/opencode/orgs-work/gha-indie-worker/gha-clone-server.rs)
+error[E0428]: the name `REPOSITORY` is defined multiple times
+  --> tests/meta_self_test.rs:28:1
+   |
+25 | const REPOSITORY: &str = "gha-indie-worker/gha-clone-server.rs";
+   | ---------------------------------------------------------------- previous definition of the value `REPOSITORY` here
+...
+28 | const REPOSITORY: &str = "gha-indie-worker/gha-clone-server.rs";
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `REPOSITORY` redefined here
+   |
+   = note: `REPOSITORY` must be defined only once in the value namespace of this module
+
+error[E0428]: the name `WORKFLOW_PATH` is defined multiple times
+  --> tests/meta_self_test.rs:29:1
+   |
+26 | const WORKFLOW_PATH: &str = ".github/workflows/gha-clone-server-meta.yml";
+   | -------------------------------------------------------------------------- previous definition of the value `WORKFLOW_PATH` here
+...
+29 | const WORKFLOW_PATH: &str = ".github/workflows/gha-clone-server-meta.yml";
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `WORKFLOW_PATH` redefined here
+   |
+   = note: `WORKFLOW_PATH` must be defined only once in the value namespace of this module
+
+For more information about this error, try `rustc --explain E0428`.
+error: could not compile `gha-clone-server` (test "meta_self_test") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+
+TEST:
+   Compiling gha-clone-server v0.1.0 (/private/var/folders/py/p02bb3nd7n7_n9bplqrp27vh0000gp/T/opencode/orgs-work/gha-indie-worker/gha-clone-server.rs)
+error[E0428]: the name `REPOSITORY` is defined multiple times
+  --> tests/meta_self_test.rs:28:1
+   |
+25 | const REPOSITORY: &str = "gha-indie-worker/gha-clone-server.rs";
+   | ---------------------------------------------------------------- previous definition of the value `REPOSITORY` here
+...
+28 | const REPOSITORY: &str = "gha-indie-worker/gha-clone-server.rs";
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `REPOSITORY` redefined here
+   |
+   = note: `REPOSITORY` must be defined only once in the value namespace of this module
+
+error[E0428]: the name `WORKFLOW_PATH` is defined multiple times
+  --> tests/meta_self_test.rs:29:1
+   |
+26 | const WORKFLOW_PATH: &str = ".github/workflows/gha-clone-server-meta.yml";
+   | -------------------------------------------------------------------------- previous definition of the value `WORKFLOW_PATH` here
+...
+29 | const WORKFLOW_PATH: &str = ".github/workflows/gha-clone-server-meta.yml";
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `WORKFLOW_PATH` redefined here
+   |
+   = note: `WORKFLOW_PATH` must be defined only once in the value namespace of this module
+
+For more information about this error, try `rustc --explain E0428`.
+error: could not compile `gha-clone-server` (test "meta_self_test") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
 
 TEST:
