@@ -79,6 +79,8 @@ only:
 - `gha-indie-worker/gha-clone-server.rs`;
 - `https://github.com/gha-indie-worker/gha-clone-server.rs.git`;
 - one full immutable 40-hex commit SHA;
+- `ORESoftware/k8s-cluster`;
+- an exact 40-character lowercase hexadecimal commit SHA;
 - `jobKind=run-profile`;
 - the fixed `rust-verify` profile; and
 - the deterministic plan/job request ID.
@@ -104,6 +106,24 @@ independent dispatch, the service requires:
 8. an exact configured `.github/workflows/*.yml|yaml` path;
 9. a bounded workflow fetch and fully supported fixed-profile plan; and
 10. an unclaimed delivery UUID within the bounded retention window.
+## Failure webhook contract
+
+GitHub emits `workflow_run` completion events for every conclusion. The
+continuity service therefore applies all of these checks before fetching or
+submitting work:
+
+1. the raw request body has a valid SHA-256 HMAC;
+2. `X-GitHub-Delivery` is a valid UUID;
+3. the repository is exactly allowlisted;
+4. `workflow_run.head_sha` is a full 40-character lowercase hexadecimal commit SHA;
+5. `action` is `completed`;
+6. `conclusion` is in `GHA_CLONE_WEBHOOK_FAILURE_CONCLUSIONS`;
+7. `workflow_run.name` is not in `GHA_CLONE_WEBHOOK_IGNORED_WORKFLOWS`;
+8. `workflow_run.path` exactly matches one configured path for that repository;
+9. the fetched workflow plans successfully and every job is independently
+   executable;
+10. the delivery UUID has not already claimed an independent dispatch within
+    the bounded retention window.
 
 The delivery claim is inserted only after workflow retrieval, planning, and
 execution-readiness checks succeed. A transient pre-dispatch failure remains
@@ -121,6 +141,9 @@ The independent lane rejects, among other unsupported semantics:
 - branches or tags in place of immutable commit IDs;
 - secret/OIDC expressions in environment, action inputs, or commands;
 - dynamic matrices and conditional jobs or steps;
+- branch/tag execution instead of a 40-character lowercase hexadecimal commit SHA;
+- secret/OIDC expressions in `env`, `with`, or commands;
+- dynamic matrices and conditional jobs/steps;
 - arbitrary marketplace actions;
 - job or service containers;
 - native macOS/iOS and Windows execution;

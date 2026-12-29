@@ -115,7 +115,7 @@ async fn wait_until_ready(client: &reqwest::Client, base_url: &str, child: &mut 
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn running_server_submits_its_own_workflow_to_the_fixed_build_profile() {
+async fn running_server_submits_the_standalone_workflow_to_the_fixed_build_profile() {
     let mock_state = MockBuildState::default();
     let mock_listener = TcpListener::bind("127.0.0.1:0")
         .await
@@ -230,6 +230,10 @@ async fn running_server_submits_its_own_workflow_to_the_fixed_build_profile() {
     assert_eq!(submission["schemaVersion"], "build-server.v1");
     assert_eq!(submission["jobKind"], "run-profile");
     assert_eq!(submission["repoUrl"], REPOSITORY_URL);
+    assert_eq!(
+        submission["repoUrl"],
+        "https://github.com/gha-indie-worker/gha-clone-server.rs.git"
+    );
     assert_eq!(submission["gitRef"], REVISION);
     assert_eq!(submission["profile"], "rust-verify");
     assert!(submission["requestId"].as_str().is_some_and(
