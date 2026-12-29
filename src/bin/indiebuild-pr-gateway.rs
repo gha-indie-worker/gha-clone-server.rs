@@ -47,12 +47,13 @@ impl Config {
         let repo_profiles: HashMap<String, String> = serde_json::from_str(&repo_profiles_raw)
             .map_err(|error| format!("INDIEBUILD_REPO_PROFILES must be a JSON object: {error}"))?;
         if repo_profiles.is_empty() {
-            return Err("INDIEBUILD_REPO_PROFILES must contain at least one repository".to_string());
+            return Err(
+                "INDIEBUILD_REPO_PROFILES must contain at least one repository".to_string(),
+            );
         }
 
         let poll_interval = Duration::from_secs(env_u64("INDIEBUILD_POLL_SECONDS", 2));
-        let poll_deadline =
-            Duration::from_secs(env_u64("INDIEBUILD_POLL_DEADLINE_SECONDS", 3600));
+        let poll_deadline = Duration::from_secs(env_u64("INDIEBUILD_POLL_DEADLINE_SECONDS", 3600));
 
         Ok(Self {
             webhook_secret,
@@ -173,7 +174,10 @@ async fn github_webhook(
         }
     };
 
-    let action = payload.get("action").and_then(Value::as_str).unwrap_or_default();
+    let action = payload
+        .get("action")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
     if !matches!(
         action,
         "opened" | "synchronize" | "reopened" | "ready_for_review"
@@ -431,8 +435,7 @@ async fn main() {
         )
         .init();
 
-    let config =
-        Config::from_env().unwrap_or_else(|error| panic!("configuration error: {error}"));
+    let config = Config::from_env().unwrap_or_else(|error| panic!("configuration error: {error}"));
     let host = env::var("HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
     let port = env::var("PORT")
         .ok()
