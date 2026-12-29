@@ -233,3 +233,5 @@ state, not a live-cluster probe from this repository's CI. Live claims still
 require Argo reconciliation, rollout status, signed delivery evidence,
 exact-SHA terminal execution evidence, and rollback proof from an authorized
 cluster operator environment.
+
+<!-- org sweep last-pusher reset PR #7 -->
